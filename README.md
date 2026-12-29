@@ -74,3 +74,9 @@ Next image shows the SCLK and MOSI Lines on a fullbridge transfer:
 
 And the received byte of a transfer:
 <img width="3024" height="4032" alt="IMG_1262" src="https://github.com/user-attachments/assets/45830218-7e34-41a7-991e-318257149089" />
+
+## Hardware licence
+
+Copyright © 2025 Rosnnel Moncada. This design is available under the [CERN Open Hardware Licence v2 — Strongly Reciprocal](LICENCE). The complete standard text matches the SPDX identifier in the HDL sources. Preserve the notices and follow the licence when distributing source or products.
+
+The [earlier licence text](https://github.com/Rosnnel/SPI-Master-Verilog/blob/dcbe00a75d822bf3140b19448260e53a0c7feb80/LICENCE) remains in the project history. This clarification does not withdraw existing permissions. Separate terms on other projects do not change this repository’s licence.
