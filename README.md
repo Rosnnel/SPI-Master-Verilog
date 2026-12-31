@@ -1,16 +1,20 @@
 # Generic SPI master in Verilog
 
-In an SPI transaction, the master generates the serial clock and determines when each bit is placed on the data line and when it is sampled. Since different peripherals use different clock polarities and phases, the same word may have to be transmitted using different edges of the serial clock. The [master](Modules/Generic_MasterSPI.v) allows this selection through `CPOL` and `CPHA`.
+When an eight-bit word is transferred from one digital circuit to another, the eight bits can be presented simultaneously on eight data lines. If a single data line is used, the bits have to be transmitted one after another. The receiving circuit must then determine when to read each bit. This is particularly important when two consecutive bits have the same value, since there is no transition on the data line to indicate that a new bit is available.
 
-The following diagram shows the relationship between the serial clock generator, the shift registers and the controller. The counter advances on the sampling event so that the end of a word is determined by the number of bits transferred.
+In the **Serial Peripheral Interface** (SPI), a clock signal is used to establish the instants at which the data are transferred. The circuit that selects the peripheral and generates this clock is referred to as the master. During each clock period, one edge is used to sample a bit and the other can be used to place the next bit on the line.
+
+The [SPI master described in Verilog](Modules/Generic_MasterSPI.v) receives a complete word from the circuit that requests the transfer. As shown in the figure, a shift register presents the bits of this word in sequence. A second register collects the bits received from the peripheral. By counting the sampling events, the controller determines when a complete word has been transferred.
 
 <img width="829" height="820" alt="SPI master and data paths" src="https://github.com/user-attachments/assets/0bde17d7-e988-49d4-a559-d53642d856ec" />
 
 ## Transmission and reception
 
-When `SPIGo` is asserted, the controller selects the transfer sequence according to `SPIMode`. In full duplex mode, with `SPIMode = 0`, the master drives MOSI and samples MISO during the same word. In half duplex mode, with `SPIMode = 1`, the master releases the bidirectional MOSI line during reception. The external device must then drive that line.
+If a separate data line is available in each direction, a bit can be transmitted and another one received during the same clock period. In this full duplex configuration, the master drives the master output line (MOSI) and samples the master input line (MISO). When a single line is shared, the master must stop driving it before the peripheral can place its data on the line. In this half duplex configuration, the bidirectional line used in the design is MOSI.
 
-The [clock generator](Modules/SCLKGenerator.v) uses `CPOL` to establish the idle level. For `CPHA = 0`, the first edge samples the bit. For `CPHA = 1`, the second edge samples it. The [transmit register](Modules/PISOZReg.v) selects the most significant bit first when `BitOrder = 0` and the least significant bit first when it is set to one.
+A request on `SPIGo` starts the transfer. The controller selects full duplex operation for `SPIMode = 0` and half duplex operation for `SPIMode = 1`. The [transmit register](Modules/PISOZReg.v) presents the most significant bit first for `BitOrder = 0` and the least significant bit first for `BitOrder = 1`.
+
+The polarity of the clock determines whether the first transition is a rising or a falling edge. The [clock generator](Modules/SCLKGenerator.v) holds the clock at the level specified by `CPOL` while it is idle. The phase selection determines which of the two edges is used for sampling. For example, when `CPOL = 0`, the first edge is a rising edge. With `CPHA = 0`, the first bit must already be available at that edge. With `CPHA = 1`, it is sampled on the following falling edge.
 
 The [state machine](Modules/SPIMasterFSM.v) controls when the word is loaded and when the received bits are transferred to the output register. In the following figures, the output table can be used to relate each state to the direction of the data line.
 
@@ -34,7 +38,7 @@ This command checks elaboration. For waveform inspection, simulate 10 µs. The s
 
 ## FPGA implementation
 
-The following reports correspond to the implementation used for the original experiment. Changing the clock, word length or device requires evaluating the new implementation separately.
+The following synthesis and implementation reports show the resources used by the reference design and the timing results obtained for that configuration. Changing the clock, word length or device requires evaluating the new implementation separately.
 
 <img width="388" height="56" alt="Implementation report for the reference design" src="https://github.com/user-attachments/assets/362180fd-5809-4b74-abf1-236d3eb5dbb4" />
 <img width="1016" height="200" alt="Reference synthesis result" src="https://github.com/user-attachments/assets/93dcf45d-75f8-4f6a-bbc7-6d0672e248b2" />
